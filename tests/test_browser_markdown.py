@@ -74,13 +74,13 @@ def test_code_in_a_table_keeps_its_lines():
 
 
 def test_tables_nested_deeply_are_walked_once(monkeypatch):
-    from bs4 import BeautifulSoup
+    from bs4 import BeautifulSoup, Tag
 
     from gptme.tools import _browser_markdown
 
     depth = 2000
     soup = BeautifulSoup("<table><tr><td>" * depth + "x", "html.parser")
-    monkeypatch.setattr(BeautifulSoup, "select", None)  # searches below every table
+    monkeypatch.setattr(Tag, "select", None)  # searches below every table
     _browser_markdown._unwrap_layout_tables(soup)
     assert len(soup.find_all("table")) == 1  # the innermost holds no table
 
