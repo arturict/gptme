@@ -31,6 +31,7 @@ from gptme.commands.base import (
     register_command,
     unregister_command,
 )
+from gptme.config import ChatConfig
 from gptme.message import Message
 
 
@@ -758,6 +759,14 @@ class TestBuiltinCommands:
 
         delete.assert_not_called()
         assert "single path component" in capsys.readouterr().out
+
+    def test_rename_command_keeps_every_word(
+        self, mock_manager: MagicMock, tmp_path: Path
+    ) -> None:
+        """/rename with several words uses all of them as the name."""
+        mock_manager.logdir = tmp_path
+        list(handle_cmd("/rename Fix login bug", mock_manager))
+        assert ChatConfig.from_logdir(tmp_path).name == "Fix login bug"
 
     def test_export_command(self, mock_manager):
         """The /export command should call export_chat_to_html."""
